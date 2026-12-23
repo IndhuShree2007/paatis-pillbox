@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PaatisPillbox" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#13413a</item>
+        <item name="colorPrimaryDark">#0d2e29</item>
+        <item name="android:windowBackground">#f6f3ed</item>
+    </style>
+</resources>

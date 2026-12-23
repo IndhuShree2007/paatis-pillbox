@@ -1,0 +1,12 @@
+{
+  "name": "paatis-pillbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sprintathon H-II: Paati's Pillbox (powered by CareTrail) — Real-time remote elderly medication adherence, 30-minute SSE caregiver alerts, Voice as a Vital Sign, consent-gated continuity & strict RBAC.",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

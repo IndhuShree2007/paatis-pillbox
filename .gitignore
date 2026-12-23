@@ -1,0 +1,10 @@
+node_modules/
+server/*.db
+server/*.db-journal
+.env
+*.log
+*.zip
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

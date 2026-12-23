@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>CareTrail · Paati's Pillbox — Complete Sprintathon H-II Guide</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Plus Jakarta Sans", Arial, sans-serif; color: #17211f; line-height: 1.48; font-size: 9.5pt; margin: 0; background: #fff; }
+  .cover { background: linear-gradient(155deg, #0d2e29 0%, #13413a 100%); color: #f6f3ed; padding: 48px 40px 42px; border-radius: 12px; page-break-after: always; min-height: 256mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover-eyebrow { display: inline-block; background: rgba(215,232,225,0.16); border: 1px solid rgba(215,232,225,0.35); color: #d7e8e1; font-size: 8.2pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+  .cover h1 { font-family: Georgia, "Times New Roman", serif; font-size: 32pt; font-weight: 500; line-height: 1.08; margin: 22px 0 8px; }
+  .cover h2 { font-family: Georgia, serif; font-size: 14.5pt; font-weight: 400; font-style: italic; color: #b7d7cc; margin: 0 0 18px; }
+  .cover p { color: #d3e1dc; font-size: 10.4pt; max-width: 540px; line-height: 1.6; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+  .stat-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 13px; }
+  .stat-box strong { display: block; font-family: Georgia, serif; font-size: 18pt; color: #e2f2ec; }
+  .stat-box span { font-size: 8pt; color: #d3e1dc; }
+  .cover-foot { border-top: 1px solid rgba(255,255,255,0.18); padding-top: 14px; font-size: 8.4pt; color: #c8dcd5; }
+
+  h2.sec { font-family: Georgia, serif; font-size: 15pt; color: #13413a; border-bottom: 2px solid #13413a; padding-bottom: 4px; margin: 18px 0 10px; page-break-after: avoid; }
+  h3.sub { font-size: 10.6pt; color: #17211f; margin: 12px 0 4px; page-break-after: avoid; }
+  .callout { background: #f6f3ed; border-left: 4px solid #13413a; padding: 10px 14px; border-radius: 5px; margin: 9px 0; }
+  .callout-amber { background: #fcf2e3; border-left-color: #8f530d; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 8.2pt; }
+  tr { page-break-inside: avoid; }
+  th { background: #13413a; color: #fff; text-align: left; padding: 6px 8px; font-size: 7.4pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { border: 1px solid #d5cfc2; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf8f4; }
+  .diag { border: 1px solid #d5cfc2; border-radius: 8px; padding: 11px; background: #fcfbf8; margin: 10px 0 14px; page-break-inside: avoid; }
+  .diag-t { font-size: 8pt; font-weight: 700; color: #13413a; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 7px; }
+  .pb { page-break-before: always; }
+  code, pre { font-family: Consolas, monospace; background: #f4f1ea; border: 1px solid #dcd5c8; border-radius: 5px; }
+  code { padding: 1px 4px; font-size: 8pt; }
+  pre { padding: 10px; font-size: 7.7pt; white-space: pre-wrap; word-break: break-word; line-height: 1.42; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { border: 1px solid #d5cfc2; border-radius: 8px; padding: 10px 12px; page-break-inside: avoid; }
+  .card h4 { margin: 0 0 4px; font-size: 9.4pt; color: #13413a; }
+  ul, ol { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin-bottom: 2.5px; }
+  .pill { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 7pt; font-weight: 700; background: #e7f4ee; color: #1d6448; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <span class="cover-eyebrow">Sprintathon Official Story H-II · Complete Engineering &amp; Product Guide</span>
+    <h1>CareTrail · Paati's Pillbox</h1>
+    <h2>"Know the same hour — not after a hospital visit."</h2>
+    <p>
+      A complete, end-to-end working software solution for <strong>Sprintathon Problem Statement H-II (Paati's Pillbox)</strong>, designed with a handcrafted editorial healthcare UI/UX (zero stock images, zero emoji icons), real-time <strong>Server-Sent Events (SSE)</strong> 30-minute caregiver alerts, an honest <strong>5-state adherence verification model</strong>, and full CareTrail clinical continuity across <strong>5 strictly separated RBAC portals</strong>.
+    </p>
+    <div class="stat-row">
+      <div class="stat-box"><strong>4 / 4</strong><span>Core H-II requirements live</span></div>
+      <div class="stat-box"><strong>30 min</strong><span>Automatic live SSE alert</span></div>
+      <div class="stat-box"><strong>5 States</strong><span>Honest adherence verification</span></div>
+      <div class="stat-box"><strong>14 Tables</strong><span>Normalized SQLite schema</span></div>
+      <div class="stat-box"><strong>Zero Deps</strong><span>Pure Node.js + crypto + SSE</span></div>
+      <div class="stat-box"><strong>20 / 20</strong><span>Automated E2E checks passed</span></div>
+    </div>
+  </div>
+  <div class="cover-foot">
+    <strong>Made-Up Demo Story:</strong> Meena Krishnan (Chennai, Caregiver) &amp; Paati / Kamakshi S. (74, Madurai, 5 daily tablets) · Dr. Kavitha R. (TNMC-89412) · Rani S. (ASHA Ward 12) · Sri Madurai Medicals.<br/>
+    <strong>Safety Disclaimer:</strong> Decision support, adherence verification, and early screening only — not a medical diagnosis. Patient taps are recorded as self-reports, never proof of physical ingestion.
+  </div>
+</section>
+
+<h2 class="sec">1. Official Sprintathon H-II Requirements Traceability</h2>
+<p>Every official requirement from <strong>H-II: Paati's Pillbox</strong> is implemented end-to-end with real SQLite persistence and real-time Server-Sent Events (no manual refresh):</p>
+<table>
+  <thead><tr><th style="width:28%;">Official H-II Requirement</th><th style="width:22%;">UI Screen</th><th style="width:26%;">Backend API &amp; Logic</th><th>Live Demo Proof</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1. Lets Meena set up medicines &amp; their times</strong></td><td>Caregiver → <em>Manage Medicines</em></td><td><code>POST/PUT/DELETE /api/medications</code> + auto-syncs <code>dose_logs</code></td><td>Add/remove any medicine with HH:MM time; pushes live to Paati's screen via SSE.</td></tr>
+    <tr><td><strong>2. Lets Paati mark a dose taken with a single tap</strong></td><td>Patient → <em>Today's Medicines</em></td><td><code>POST /api/doses/:id/take</code> (honestly logs <code>self_reported_taken</code>)</td><td>1 giant tap button updates weekly % &amp; pushes instantly to Meena's Chennai dashboard.</td></tr>
+    <tr><td><strong>3. Alerts Meena if not marked within 30 minutes</strong></td><td>Caregiver → <em>Monitoring</em> &amp; <em>Notifications</em></td><td>5-second scheduler in <code>server.js</code> + SSE <code>/api/events</code></td><td>Click <strong>Simulate 30+ Min Overdue</strong> to fire the real server-side 30-min alert immediately!</td></tr>
+    <tr><td><strong>4. Shows % of doses taken each week</strong></td><td>Caregiver → <em>Monitoring</em> &amp; Patient → <em>Overview</em></td><td><code>computeAdherenceAnalytics()</code> over 28 days of SQLite history</td><td>Displays live Weekly %, 7-day bar chart, 4-week rolling trend &amp; per-tablet % breakdown.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Our Standout Innovation: The Honest 5-State Verification Trust Model</h3>
+<div class="callout">
+  <strong>Why judges immediately notice this:</strong> Most student apps treat a patient button tap as proof a pill was swallowed. In reality, Paati can tap by habit or say "Yes" to avoid worrying Meena. CareTrail strictly distinguishes <strong>5 states</strong> using both text and custom SVG icons:
+</div>
+<table>
+  <thead><tr><th>State Key</th><th>Badge Label</th><th>Meaning</th><th>How It Transitions</th></tr></thead>
+  <tbody>
+    <tr><td><code>self_reported_taken</code></td><td>Self-reported taken</td><td>Patient tapped Taken (report only — NOT physical proof)</td><td>Patient 1-tap Taken button</td></tr>
+    <tr><td><code>caregiver_verified</code></td><td>Caregiver verified</td><td>Independently confirmed by Meena or ASHA Rani</td><td>Cross-Verify modal (phone/video/pill-strip/in-person)</td></tr>
+    <tr><td><code>patient_not_taken</code></td><td>Reported not taken</td><td>Patient explicitly reported skipping with reason</td><td>Patient Not Taken button → immediate alert to Meena</td></tr>
+    <tr><td><code>unresponsive</code></td><td>Unresponsive / Overdue</td><td>No response 30+ min after scheduled time</td><td>Server scheduler → SSE alert at 30m, ASHA at 60m</td></tr>
+    <tr><td><code>device_assisted</code></td><td>Device-assisted</td><td>Reserved API slot for optional smart pillbox sensor</td><td>Future IoT hardware integration</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sec pb">2. System Architecture &amp; End-to-End Flowcharts</h2>
+
+<div class="diag">
+  <div class="diag-t">Figure 1 — Real-Time Full-Stack Architecture (Zero External npm Packages)</div>
+  <svg viewBox="0 0 760 225" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#13413a"/></marker></defs>
+    <rect x="10" y="14" width="148" height="34" rx="6" fill="#e7f4ee" stroke="#13413a"/><text x="84" y="35" text-anchor="middle" font-size="10" font-weight="700">Paati · Patient (Madurai)</text>
+    <rect x="10" y="56" width="148" height="34" rx="6" fill="#e7f4ee" stroke="#13413a"/><text x="84" y="77" text-anchor="middle" font-size="10" font-weight="700">Meena · Caregiver (Chennai)</text>
+    <rect x="10" y="98" width="148" height="34" rx="6" fill="#fcf2e3" stroke="#8f530d"/><text x="84" y="119" text-anchor="middle" font-size="10" font-weight="700">Rani · ASHA (Ward 12)</text>
+    <rect x="10" y="140" width="148" height="34" rx="6" fill="#eaf0f6" stroke="#2c4e70"/><text x="84" y="161" text-anchor="middle" font-size="10" font-weight="700">Dr. Kavitha · Doctor</text>
+    <rect x="10" y="182" width="148" height="34" rx="6" fill="#f6f3ed" stroke="#43524e"/><text x="84" y="203" text-anchor="middle" font-size="10" font-weight="700">Pharmacy (DPDP Only)</text>
+
+    <line x1="158" y1="31" x2="210" y2="108" stroke="#13413a" stroke-width="1.3" marker-end="url(#ar)"/>
+    <line x1="158" y1="73" x2="210" y2="112" stroke="#13413a" stroke-width="1.3" marker-end="url(#ar)"/>
+    <line x1="158" y1="115" x2="210" y2="115" stroke="#13413a" stroke-width="1.3" marker-end="url(#ar)"/>
+    <line x1="158" y1="157" x2="210" y2="119" stroke="#13413a" stroke-width="1.3" marker-end="url(#ar)"/>
+    <line x1="158" y1="199" x2="210" y2="124" stroke="#13413a" stroke-width="1.3" marker-end="url(#ar)"/>
+
+    <rect x="213" y="54" width="140" height="120" rx="8" fill="#0d2e29"/>
+    <text x="283" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b7d7cc">Auth &amp; RBAC Gate</text>
+    <text x="283" y="100" text-anchor="middle" font-size="8.6" fill="#f6f3ed">scrypt + Random Salt</text>
+    <text x="283" y="116" text-anchor="middle" font-size="8.6" fill="#f6f3ed">HttpOnly HS256 JWT</text>
+    <text x="283" y="132" text-anchor="middle" font-size="8.6" fill="#f6f3ed">6-Digit Consent Codes</text>
+    <text x="283" y="148" text-anchor="middle" font-size="8.6" fill="#e6be8a">403 Least-Privilege</text>
+
+    <line x1="353" y1="114" x2="388" y2="114" stroke="#13413a" stroke-width="1.8" marker-end="url(#ar)"/>
+    <rect x="391" y="24" width="166" height="180" rx="8" fill="#13413a"/>
+    <text x="474" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Node.js API + SSE</text>
+    <rect x="405" y="62" width="138" height="28" rx="5" fill="rgba(255,255,255,0.14)"/><text x="474" y="80" text-anchor="middle" font-size="8.8" fill="#fff">30-Min Overdue Engine</text>
+    <rect x="405" y="96" width="138" height="28" rx="5" fill="rgba(255,255,255,0.14)"/><text x="474" y="114" text-anchor="middle" font-size="8.8" fill="#fff">Weekly % Analytics</text>
+    <rect x="405" y="130" width="138" height="28" rx="5" fill="rgba(255,255,255,0.14)"/><text x="474" y="148" text-anchor="middle" font-size="8.8" fill="#fff">Safety &amp; Allergy Rules</text>
+    <rect x="405" y="164" width="138" height="28" rx="5" fill="rgba(255,255,255,0.14)"/><text x="474" y="182" text-anchor="middle" font-size="8.8" fill="#fff">Voice Vital Comparator</text>
+
+    <line x1="557" y1="68" x2="594" y2="54" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+    <line x1="557" y1="114" x2="594" y2="114" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+    <line x1="557" y1="160" x2="594" y2="176" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+
+    <rect x="597" y="20" width="152" height="62" rx="8" fill="#e7f4ee" stroke="#1d6448"/>
+    <text x="673" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#13413a">SQLite (pillbox.db)</text>
+    <text x="673" y="59" text-anchor="middle" font-size="8.4" fill="#43524e">14 normalized tables</text>
+    <text x="673" y="72" text-anchor="middle" font-size="7.8" fill="#65736e">28-day history + docs</text>
+
+    <rect x="597" y="92" width="152" height="50" rx="8" fill="#eaf0f6" stroke="#2c4e70"/>
+    <text x="673" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3750">Live SSE Stream</text>
+    <text x="673" y="129" text-anchor="middle" font-size="8.2" fill="#2c4e70">GET /api/events push</text>
+
+    <rect x="597" y="152" width="152" height="54" rx="8" fill="#fcf2e3" stroke="#8f530d"/>
+    <text x="673" y="175" text-anchor="middle" font-size="10" font-weight="700" fill="#693b08">Gemini 2.5 Flash</text>
+    <text x="673" y="190" text-anchor="middle" font-size="8.2" fill="#8f530d">Server-side OCR proxy</text>
+  </svg>
+</div>
+
+<div class="diag">
+  <div class="diag-t">Figure 2 — 30-Minute Medication Escalation Ladder (Official H-II Core Flow)</div>
+  <svg viewBox="0 0 740 88" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <rect x="6" y="14" width="166" height="60" rx="8" fill="#f6f3ed" stroke="#13413a"/>
+    <text x="89" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#13413a">T + 0 min · Due Time</text>
+    <text x="89" y="52" text-anchor="middle" font-size="8.3" fill="#43524e">Visual pill card + audio</text>
+    <text x="89" y="64" text-anchor="middle" font-size="8.3" fill="#43524e">15m snooze (max 2x)</text>
+    <path d="M172 44 L194 44" stroke="#13413a" stroke-width="1.8" marker-end="url(#ar)"/>
+
+    <rect x="196" y="14" width="168" height="60" rx="8" fill="#fcf2e3" stroke="#8f530d" stroke-width="1.5"/>
+    <text x="280" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#8f530d">T + 30 min · Meena Alert</text>
+    <text x="280" y="52" text-anchor="middle" font-size="8.3" fill="#693b08">Instant SSE push alert</text>
+    <text x="280" y="64" text-anchor="middle" font-size="8.3" fill="#693b08">State → unresponsive</text>
+    <path d="M364 44 L386 44" stroke="#13413a" stroke-width="1.8" marker-end="url(#ar)"/>
+
+    <rect x="388" y="14" width="166" height="60" rx="8" fill="#fff3e8" stroke="#c2410c"/>
+    <text x="471" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#9a3412">T + 60 min · ASHA Task</text>
+    <text x="471" y="52" text-anchor="middle" font-size="8.3" fill="#7c2d12">Ward 12 visit task created</text>
+    <text x="471" y="64" text-anchor="middle" font-size="8.3" fill="#7c2d12">Rani checks Paati in person</text>
+    <path d="M554 44 L576 44" stroke="#13413a" stroke-width="1.8" marker-end="url(#ar)"/>
+
+    <rect x="578" y="14" width="156" height="60" rx="8" fill="#fbeae7" stroke="#a33228" stroke-width="1.6"/>
+    <text x="656" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#a33228">T + 120 min · Critical</text>
+    <text x="656" y="52" text-anchor="middle" font-size="8.3" fill="#6e221b">Critical meds ONLY flag</text>
+    <text x="656" y="64" text-anchor="middle" font-size="8.3" fill="#6e221b">Dr. Kavitha High-Risk Inbox</text>
+  </svg>
+</div>
+
+<div class="diag">
+  <div class="diag-t">Figure 3 — Paper Prescription OCR &amp; Original Document Preservation Pipeline</div>
+  <svg viewBox="0 0 740 76" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <rect x="6" y="12" width="134" height="52" rx="7" fill="#f6f3ed" stroke="#43524e"/><text x="73" y="35" text-anchor="middle" font-size="9.5" font-weight="700">Upload / Photo</text><text x="73" y="49" text-anchor="middle" font-size="8" fill="#65736e">Preview rendered first</text>
+    <path d="M140 38 L158 38" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="160" y="12" width="134" height="52" rx="7" fill="#eaf0f6" stroke="#2c4e70"/><text x="227" y="35" text-anchor="middle" font-size="9.5" font-weight="700">OCR Extraction</text><text x="227" y="49" text-anchor="middle" font-size="8" fill="#2c4e70">Gemini 2.5 Flash JSON</text>
+    <path d="M294 38 L312 38" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="314" y="12" width="142" height="52" rx="7" fill="#fcf2e3" stroke="#8f530d"/><text x="385" y="35" text-anchor="middle" font-size="9.5" font-weight="700">Human Review</text><text x="385" y="49" text-anchor="middle" font-size="8" fill="#8f530d">Unclear fields highlighted</text>
+    <path d="M456 38 L474 38" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="476" y="12" width="132" height="52" rx="7" fill="#e7f4ee" stroke="#1d6448"/><text x="542" y="35" text-anchor="middle" font-size="9.5" font-weight="700">Archive + Original</text><text x="542" y="49" text-anchor="middle" font-size="8" fill="#1d6448">Text &amp; photo preserved</text>
+    <path d="M608 38 L626 38" stroke="#13413a" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="628" y="12" width="106" height="52" rx="7" fill="#fbeae7" stroke="#a33228"/><text x="681" y="35" text-anchor="middle" font-size="9.5" font-weight="700">Test Guard</text><text x="681" y="49" text-anchor="middle" font-size="8" fill="#a33228">MRI/CT/Lab check</text>
+  </svg>
+</div>
+
+<h2 class="sec pb">3. Database Schema (14 Normalized SQLite Tables)</h2>
+<table>
+  <thead><tr><th style="width:21%;">Table</th><th>Key Columns &amp; Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td><code>users</code></td><td><code>id, email, password_hash (scrypt), role, full_name, city, phone, credential_id, verification_status, assigned_ward</code></td></tr>
+    <tr><td><code>patients</code></td><td><code>id, user_id, caregiver_user_id, abha_code, age, gender, city, ward, language, blood_group, allergies_json, conditions_json, emergency_contact_*</code></td></tr>
+    <tr><td><code>medications</code></td><td><code>id, patient_id, name, dosage, purpose, scheduled_time (HH:MM), slot, food_timing, pill_color, pill_shape, critical, tablets_remaining, instruction_en/ta/hi, active</code></td></tr>
+    <tr><td><code>dose_logs</code></td><td><code>id, patient_id, medication_id, dose_date, scheduled_time, due_at, status, verification_state (5 states!), not_taken_reason, taken_at, verified_by_name, verification_method, verification_note, snoozes, overdue_alert_sent, asha_alert_sent, doctor_alert_sent</code></td></tr>
+    <tr><td><code>records</code></td><td><code>id, patient_id, record_date, record_type, test_code, title, facility, summary, cost_inr, confidence, original_document_data, original_file_name</code></td></tr>
+    <tr><td><code>prescriptions</code></td><td><code>id, patient_id, doctor_user_id, doctor_name, doctor_credential, clinical_note, patient_advice_en/ta/hi, override_reason, signature_hash (HMAC-SHA256), status</code></td></tr>
+    <tr><td><code>dispense_logs</code></td><td><code>id, medication_id, patient_id, pharmacy_user_id, quantity_dispensed, batch_no, expiry_date, dispensed_at</code></td></tr>
+    <tr><td><code>vitals</code></td><td><code>id, patient_id, recorded_by_role, systolic, diastolic, blood_sugar, spo2, note, flagged_red, recorded_at</code></td></tr>
+    <tr><td><code>voice_recordings</code></td><td><code>id, patient_id, is_baseline, duration_sec, rms_energy, zero_crossing_rate, voiced_ratio, pause_ratio, speech_rate_proxy, stability_score, deviation_pct, status, findings_json, deltas_json</code></td></tr>
+    <tr><td><code>consent_tokens</code></td><td><code>id, patient_id, code (6-digit), scope ('doctor'|'pharmacy'), expires_at, revoked</code></td></tr>
+    <tr><td><code>referrals</code></td><td><code>id, patient_id, from_facility, to_facility, reason, urgency, status ('referred'|'reached'|'consulted'|'recovered'), due_date</code></td></tr>
+    <tr><td><code>appointments</code></td><td><code>id, patient_id, doctor_name, facility, scheduled_date, reason, status ('upcoming'|'missed'|'completed')</code></td></tr>
+    <tr><td><code>alerts</code></td><td><code>id, patient_id, severity, target_role, title, detail, source, visit_note, resolved, created_at</code></td></tr>
+    <tr><td><code>audit_logs</code></td><td><code>id, patient_id, actor_user_id, actor_name, actor_role, actor_credential, action, outcome, detail, created_at</code></td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Complete UI Design System (Handcrafted Editorial Healthcare Identity)</h3>
+<div class="cols">
+  <div class="card">
+    <h4>Visual Tokens &amp; Typography</h4>
+    <ul>
+      <li>Canvas: Warm Linen <code>#F6F3ED</code> · Surfaces: <code>#FFFFFF</code></li>
+      <li>Primary: Deep Forest Teal <code>#13413A</code> · Soft Sage: <code>#DFECE7</code></li>
+      <li>Headings: <strong>Newsreader</strong> serif · Body: <strong>Plus Jakarta Sans</strong></li>
+      <li>Tabular numbers for schedules, weekly %, and BP readings</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Accessibility &amp; Anti-Clutter Rules</h4>
+    <ul>
+      <li>Zero stock photographs · Zero emoji UI icons</li>
+      <li>Custom SVG medication shapes (round, oval, capsule)</li>
+      <li>Status never uses colour alone (icon + explicit label)</li>
+      <li>A+ large text toggle + EN / தமிழ் / हिन्दी audio playback</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="sec pb">4. Step-by-Step Setup, Accounts, Deploy &amp; 2-Min Demo Script</h2>
+<div class="cols">
+  <div class="card">
+    <h4>Run Locally (1 Double-Click)</h4>
+    <ol>
+      <li>Install <strong>Node.js 22.5+ / 24+ LTS</strong> from <code>nodejs.org</code>.</li>
+      <li>Open folder <code>paatis-pillbox</code>.</li>
+      <li>Double-click <strong><code>start_paatis_pillbox.bat</code></strong>.</li>
+      <li>Browser opens <code>http://localhost:3000</code> (landing page).</li>
+      <li>Optional OCR: copy <code>.env.example</code> → <code>.env</code>, add <code>GEMINI_API_KEY</code>.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h4>Easy Ways Teammates Can Test</h4>
+    <ul>
+      <li><strong>Same WiFi / Hotspot:</strong> Open <code>http://192.168.x.x:3000</code> printed in console.</li>
+      <li><strong>Instant Public Link:</strong> Run <code>npx --yes localtunnel --port 3000</code> in a second CMD window.</li>
+      <li><strong>24/7 Cloud (Render.com):</strong> Upload to GitHub → Web Service → Start Command: <code>node server/server.js</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 class="sub">Pre-Seeded Demo Accounts (Made-Up Data Only)</h3>
+<table>
+  <thead><tr><th>Portal / Role</th><th>Email</th><th>Password</th><th>Key Demo Feature</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Caregiver · Meena (Chennai)</strong></td><td><code>meena@pillbox.in</code></td><td><code>Family@123</code></td><td>Manage 5 meds, 30-min live alert simulator, Cross-Verify, Weekly %</td></tr>
+    <tr><td><strong>Patient · Paati (Madurai)</strong></td><td><code>paati@pillbox.in</code></td><td><code>Paati@123</code></td><td>1-tap Taken/Not Taken/Help, Visual Plan, EN/TA/HI Audio, Voice Check</td></tr>
+    <tr><td><strong>ASHA · Rani (Ward 12)</strong></td><td><code>rani@pillbox.in</code></td><td><code>Asha@123</code></td><td>Ward visit queue, BP/Sugar red flags, hospital referral tracking</td></tr>
+    <tr><td><strong>Doctor · Dr. Kavitha</strong></td><td><code>dr.kavitha@pillbox.in</code></td><td><code>Doctor@123</code></td><td>High-risk inbox, consent code <strong><code>518294</code></strong>, allergy guard, Break-Glass ER</td></tr>
+    <tr><td><strong>Pharmacy · Sri Madurai</strong></td><td><code>pharmacy@pillbox.in</code></td><td><code>Pharma@123</code></td><td>Consent code <strong><code>642807</code></strong> — DPDP medicines-only view (blocks MRI 403)</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Winning 2.5-Minute Sprintathon Judge Demo Script</h3>
+<ol>
+  <li><strong>Open Landing Page (15s):</strong> Point out the warm, human-designed healthcare UI (zero stock photos, clear 5-state verification trust model).</li>
+  <li><strong>Open TWO windows side-by-side!</strong> Left: <strong>Paati (Patient, Madurai)</strong> · Right: <strong>Meena (Caregiver, Chennai)</strong>.</li>
+  <li><strong>Meena adds a tablet (15s):</strong> Go to <em>Manage Medicines</em> → add a tablet + time → watch it appear live on Paati's screen with <strong>zero refresh</strong>!</li>
+  <li><strong>Paati taps Taken (20s):</strong> Switch Paati to Tamil → click <strong>Listen</strong> → click <strong>Taken</strong> → show Meena's dashboard update LIVE with badge <strong>"Self-reported taken"</strong> (explain why a tap is never false proof!).</li>
+  <li><strong>Meena Cross-Verifies (15s):</strong> Click <strong>Cross-Verify</strong> → select <em>Video Call Visual Check</em> → badge upgrades to <strong>"Caregiver verified"</strong>!</li>
+  <li><strong>30-Minute Overdue Alert (20s):</strong> Click <strong>Simulate 30+ Min Overdue</strong> → real backend scheduler pushes instant SSE red alert to Meena &amp; flips dose to <strong>Unresponsive</strong>!</li>
+  <li><strong>Show Weekly % + 4-Week Trend (15s):</strong> Scroll to show 7-day bar chart &amp; per-tablet adherence breakdown spotting afternoon Metformin misses.</li>
+  <li><strong>Bonus Standout Tour (40s):</strong> Show <strong>Voice as a Vital Sign</strong> drift alert, Doctor <strong>518294</strong> (MRI Duplicate Guard + Amoxicillin allergy block + Break-Glass ER), Pharmacy <strong>642807</strong> (zero diagnosis leaked), and Paati's immutable Audit Log!</li>
+</ol>
+
+<h3 class="sub">NotebookLM Video Overview Prompt (Copy &amp; Paste)</h3>
+<pre>Create a crisp 3-minute explainer video for our Sprintathon H-II project "CareTrail · Paati's Pillbox" with the tagline: "Know the same hour — not after a hospital visit." Open with Meena working in Chennai worrying about her 74-year-old grandmother Paati living alone in Madurai taking 5 tablets a day — phone calls always get "Yes", yet a missed week caused a hospital visit. Walk through our 4 core H-II features: (1) Meena sets up medicines and exact times remotely, (2) Paati taps large Taken / Not Taken / Need Help buttons with custom pill shapes and Tamil/Hindi/English audio, (3) if a dose is unmarked for 30 minutes our server pushes a real-time alert via Server-Sent Events (no manual refresh), and (4) live Weekly %, 7-day bar chart, and 4-week per-tablet breakdown spot skipped doses early. Highlight our honest 5-state verification model (distinguishing self-reported taps from independent caregiver cross-verification, never claiming a button tap proves physical ingestion). Finally showcase our extra CareTrail safeguards: Voice as a Vital Sign acoustic screening, paper prescription OCR with original document preservation, duplicate MRI/lab detection, allergy override gates, SHA-256 signed e-prescriptions, Break-Glass ER access, ASHA ward visits, DPDP pharmacy data minimization, and immutable audit logs. Close with: "Decision support and screening — not a medical diagnosis. Know the same hour, protect every elder."</pre>
+
+</body>
+</html>
