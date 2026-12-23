@@ -1,6 +1,8 @@
 package in.caretrail.pillbox;
 
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
@@ -23,10 +25,8 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.NotificationCompat;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private static final String PREFS = "pillbox_prefs";
     private static final String KEY_URL = "server_url";
     private static final String DEFAULT_URL = "http://10.0.2.2:3000";
@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
-                    showServerUrlDialog("Could not connect to server.\nEnter your laptop WiFi URL (e.g. http://192.168.1.5:3000) or Render HTTPS URL.");
+                    showServerUrlDialog("Enter your laptop WiFi URL (e.g. http://192.168.1.5:3000) or Render HTTPS URL.");
                 }
             }
         });
@@ -77,11 +77,10 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Subtle floating button to switch between WiFi IP & Render cloud URL
         Button cfgBtn = new Button(this);
         cfgBtn.setText("URL");
         cfgBtn.setTextSize(11);
-        cfgBtn.setAlpha(0.75f);
+        cfgBtn.setAlpha(0.8f);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -134,11 +133,12 @@ public class MainActivity extends AppCompatActivity {
         public void notify(String title, String body) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            NotificationCompat.Builder b = new NotificationCompat.Builder(MainActivity.this, CHANNEL_ID)
-                    .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(MainActivity.this, CHANNEL_ID)
+                    : new Notification.Builder(MainActivity.this);
+            b.setSmallIcon(android.R.drawable.ic_dialog_alert)
                     .setContentTitle(title)
                     .setContentText(body)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setAutoCancel(true);
             nm.notify(notifId++, b.build());
         }
