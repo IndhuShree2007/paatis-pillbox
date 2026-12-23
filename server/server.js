@@ -30,9 +30,10 @@ const {
 const {
   computeDuplicateTestGuards, checkPrescriptionSafety, evaluateVitalsRedFlags, analyzeVoiceVital
 } = require("./rules");
-const { analyzePrescriptionImage, simplifyAdviceMultilingual, getGeminiKey } = require("./ai");
+const { analyzePrescriptionImage, simplifyAdviceMultilingual, translateText, getGeminiKey } = require("./ai");
 
 initDatabase();
+try { db.exec("ALTER TABLE users ADD COLUMN preferred_language TEXT NOT NULL DEFAULT 'en';"); } catch {}
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 
@@ -217,7 +218,7 @@ function readBody(req, limit = 10 * 1024 * 1024) {
 }
 
 function sanitizeUser(u) {
-  return u ? { id: u.id, email: u.email, role: u.role, full_name: u.full_name, city: u.city, phone: u.phone, credential_id: u.credential_id, verification_status: u.verification_status, assigned_ward: u.assigned_ward } : null;
+  return u ? { id: u.id, email: u.email, role: u.role, full_name: u.full_name, city: u.city, phone: u.phone, credential_id: u.credential_id, verification_status: u.verification_status, assigned_ward: u.assigned_ward, preferred_language: u.preferred_language || "en" } : null;
 }
 
 function parsePatient(row) {
@@ -409,6 +410,43 @@ async function handle(req, res) {
       const u = getAuthUser(req);
       if (!u) return sendJSON(res, 401, { error: "Not authenticated." });
       return sendJSON(res, 200, { user: sanitizeUser(u) });
+    }
+
+    if (p === "/api/ai/status" && m === "GET") {
+      return sendJSON(res, 200, {
+        gemini_configured: Boolean(getGeminiKey()),
+        ocr_mode: getGeminiKey() ? "gemini_and_tesseract" : "tesseract_browser_ocr",
+        translation_mode: getGeminiKey() ? "gemini_2.5_flash" : "mymemory_free"
+      });
+    }
+
+    if (p === "/api/user/language" && m === "POST") {
+      const u = getAuthUser(req);
+      if (!u) return sendJSON(res, 401, { error: "Please sign in first." });
+      const b = await readBody(req);
+      const lang = ["en", "ta", "hi"].includes(b.language) ? b.language : "en";
+      db.prepare("UPDATE users SET preferred_language = ? WHERE id = ?").run(lang, u.id);
+      if (u.role === "patient") {
+        db.prepare("UPDATE patients SET language = ? WHERE user_id = ?").run(lang, u.id);
+      }
+      logAudit({ actor: u, action: "LANGUAGE_CHANGED", outcome: "ALLOWED", detail: `Preferred language saved: ${lang}` });
+      return sendJSON(res, 200, { ok: true, language: lang });
+    }
+
+    if (p === "/api/translate" && m === "POST") {
+      const u = getAuthUser(req);
+      if (!u) return sendJSON(res, 401, { error: "Please sign in first." });
+      const b = await readBody(req);
+      try {
+        const result = await translateText({
+          text: b.text || "",
+          sourceLang: b.source_lang || "en",
+          targetLang: b.target_lang || "ta"
+        });
+        return sendJSON(res, 200, result);
+      } catch (err) {
+        return sendJSON(res, 502, { error: err.message || "Translation failed." });
+      }
     }
 
     if (p === "/api/auth/forgot-password" && m === "POST") {

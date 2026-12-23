@@ -217,4 +217,43 @@ async function simplifyAdviceMultilingual(clinicalText) {
   }
 }
 
-module.exports = { analyzePrescriptionImage, parsePrescriptionText, decodeDosePattern, simplifyAdviceMultilingual, getGeminiKey };
+async function translateText({ text, sourceLang = "en", targetLang = "ta" }) {
+  const clean = String(text || "").trim();
+  if (!clean) throw new Error("Enter text to translate.");
+  const norm = (l) => (l === "ta" || l === "hi" || l === "en" ? l : "en");
+  const src = norm(sourceLang);
+  const tgt = norm(targetLang);
+  if (src === tgt) {
+    return { translated: clean, source: src, target: tgt, engine: "same_language" };
+  }
+
+  const langName = (l) => (l === "ta" ? "Tamil" : l === "hi" ? "Hindi" : "English");
+  const apiKey = getGeminiKey();
+  if (apiKey) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const prompt = `Translate this medical/health text accurately from ${langName(src)} to ${langName(tgt)}. Preserve ALL medicine names, mg/ml numbers, dosage patterns (like 1-0-1), and dates unchanged. Return ONLY the translated text.\n\n${clean}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1 } })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+      if (out) return { translated: out, source: src, target: tgt, engine: "gemini_2.5_flash" };
+    }
+  }
+
+  // Free public translation fallback (no API key required)
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=${src}|${tgt}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
+  if (!res.ok) throw new Error(`Translation service error (${res.status})`);
+  const data = await res.json();
+  const out = String(data?.responseData?.translatedText || "").trim();
+  if (!out || out.toLowerCase().includes("mymemory warning")) {
+    throw new Error("Translation quota reached. Add a free GEMINI_API_KEY in Render for unlimited translation.");
+  }
+  return { translated: out, source: src, target: tgt, engine: "mymemory_free" };
+}
+
+module.exports = { analyzePrescriptionImage, parsePrescriptionText, decodeDosePattern, simplifyAdviceMultilingual, translateText, getGeminiKey };

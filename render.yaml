@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: paatis-pillbox
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: ""
+    startCommand: node server/server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

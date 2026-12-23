@@ -34,6 +34,7 @@ function initDatabase() {
       credential_id TEXT,
       verification_status TEXT NOT NULL DEFAULT 'verified',
       assigned_ward TEXT,
+      preferred_language TEXT NOT NULL DEFAULT 'en',
       created_at TEXT NOT NULL
     );
 

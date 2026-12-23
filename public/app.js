@@ -23,6 +23,13 @@ const S = {
   breakGlass: null,
   pendingScan: null,
   scanPreviewUrl: null,
+  scanProgress: null,
+  ocrLang: "eng",
+  trSource: "en",
+  trTarget: "ta",
+  trInput: "Take Paracetamol 500mg after breakfast and after dinner for 5 days.",
+  trOutput: "",
+  trEngine: "",
   rxOverrideWarnings: null,
   voiceActive: false,
   voiceSec: "0.0",
@@ -162,6 +169,9 @@ async function bootstrap() {
   try {
     const me = await API.get("/api/auth/me");
     S.user = me.user;
+    if (me.user.preferred_language && ["en", "ta", "hi"].includes(me.user.preferred_language)) {
+      S.lang = me.user.preferred_language;
+    }
     S.view = "app";
     setDefaultTab(me.user.role);
     await refreshPortal();
@@ -170,6 +180,16 @@ async function bootstrap() {
     S.view = "auth";
   }
   render();
+}
+
+async function setLanguage(lang) {
+  S.lang = ["en", "ta", "hi"].includes(lang) ? lang : "en";
+  render();
+  if (S.user) {
+    try { await API.post("/api/user/language", { language: S.lang }); } catch {}
+  }
+  const label = S.lang === "ta" ? "தமிழ் (Tamil)" : S.lang === "hi" ? "हिन्दी (Hindi)" : "English";
+  showToast(`Language switched & saved: ${label}`);
 }
 
 function setDefaultTab(role) {
@@ -496,38 +516,42 @@ function renderAuth() {
 function navItemsFor(role) {
   const unread = S.notifications.filter((n) => !n.resolved).length;
   if (role === "patient") return [
-    { id: "today", label: "Today's Medicines", icon: ICONS.pill },
-    { id: "plan", label: "Visual Medicine Plan", icon: ICONS.calendar },
-    { id: "scan", label: "Scan Prescription", icon: ICONS.scan },
-    { id: "records", label: "Medical Records", icon: ICONS.file },
-    { id: "voice", label: "Voice Vital Sign", icon: ICONS.wave },
-    { id: "privacy", label: "Consent & Audit", icon: ICONS.shield },
-    { id: "profile", label: "Profile & Settings", icon: ICONS.user }
+    { id: "today", label: t("nav_today"), icon: ICONS.pill },
+    { id: "plan", label: t("nav_plan"), icon: ICONS.calendar },
+    { id: "scan", label: t("nav_scan"), icon: ICONS.scan },
+    { id: "translate", label: t("nav_translate"), icon: ICONS.volume },
+    { id: "records", label: t("nav_records"), icon: ICONS.file },
+    { id: "voice", label: t("nav_voice"), icon: ICONS.wave },
+    { id: "privacy", label: t("nav_privacy"), icon: ICONS.shield },
+    { id: "profile", label: t("nav_profile"), icon: ICONS.user }
   ];
   if (role === "family") return [
-    { id: "caregiver", label: "Monitoring & Weekly %", icon: ICONS.home, count: unread },
-    { id: "manage", label: "Manage Medicines", icon: ICONS.pill },
-    { id: "plan", label: "Visual Plan", icon: ICONS.calendar },
-    { id: "scan", label: "Scan Prescription", icon: ICONS.scan },
-    { id: "records", label: "Records & Vitals", icon: ICONS.file },
-    { id: "notifs", label: "Notifications", icon: ICONS.bell, count: unread },
-    { id: "audit", label: "Activity & Audit", icon: ICONS.shield }
+    { id: "caregiver", label: t("nav_caregiver"), icon: ICONS.home, count: unread },
+    { id: "manage", label: t("nav_manage"), icon: ICONS.pill },
+    { id: "plan", label: t("nav_plan"), icon: ICONS.calendar },
+    { id: "scan", label: t("nav_scan"), icon: ICONS.scan },
+    { id: "translate", label: t("nav_translate"), icon: ICONS.volume },
+    { id: "records", label: t("nav_records"), icon: ICONS.file },
+    { id: "notifs", label: t("nav_notifs"), icon: ICONS.bell, count: unread },
+    { id: "audit", label: t("nav_audit"), icon: ICONS.shield }
   ];
   if (role === "asha") return [
-    { id: "queue", label: "Ward Visits", icon: ICONS.users, count: unread },
-    { id: "vitals", label: "BP & Sugar Log", icon: ICONS.wave },
-    { id: "referrals", label: "Hospital Referrals", icon: ICONS.route },
-    { id: "scan", label: "Assisted Scan", icon: ICONS.scan }
+    { id: "queue", label: t("nav_queue"), icon: ICONS.users, count: unread },
+    { id: "vitals", label: t("nav_vitals"), icon: ICONS.wave },
+    { id: "referrals", label: t("nav_referrals"), icon: ICONS.route },
+    { id: "scan", label: t("nav_scan"), icon: ICONS.scan },
+    { id: "translate", label: t("nav_translate"), icon: ICONS.volume }
   ];
   if (role === "doctor") return [
-    { id: "inbox", label: "High-Risk Inbox", icon: ICONS.alert, count: unread },
-    { id: "chart", label: "Patient Chart (Code)", icon: ICONS.steth },
-    { id: "breakglass", label: "Break-Glass ER", icon: ICONS.lock },
-    { id: "audit", label: "Audit Log", icon: ICONS.shield }
+    { id: "inbox", label: t("nav_inbox"), icon: ICONS.alert, count: unread },
+    { id: "chart", label: t("nav_chart"), icon: ICONS.steth },
+    { id: "translate", label: t("nav_translate"), icon: ICONS.volume },
+    { id: "breakglass", label: t("nav_breakglass"), icon: ICONS.lock },
+    { id: "audit", label: t("nav_audit"), icon: ICONS.shield }
   ];
   return [
-    { id: "lookup", label: "Verify & Dispense", icon: ICONS.key },
-    { id: "ledger", label: "Dispense Ledger", icon: ICONS.file }
+    { id: "lookup", label: t("nav_lookup"), icon: ICONS.key },
+    { id: "ledger", label: t("nav_ledger"), icon: ICONS.file }
   ];
 }
 
@@ -535,7 +559,7 @@ function renderShell() {
   const u = S.user;
   const nav = navItemsFor(u.role);
   const current = nav.find((n) => n.id === S.tab) || nav[0];
-  const roleName = u.role === "patient" ? "Patient · Madurai" : u.role === "family" ? "Caregiver · Chennai" : u.role === "asha" ? "ASHA Field Worker" : u.role === "doctor" ? "Physician Workbench" : "Licensed Pharmacy";
+  const roleName = u.role === "patient" ? t("role_patient") : u.role === "family" ? t("role_family") : u.role === "asha" ? t("role_asha") : u.role === "doctor" ? t("role_doctor") : t("role_pharmacy");
 
   return `
     <div class="shell">
@@ -548,7 +572,7 @@ function renderShell() {
           <div class="rail-role-tag">${ICONS.shieldCheck} ${esc(roleName)}</div>
         </div>
         <nav class="rail-nav" aria-label="Primary navigation">
-          <div class="rail-label">Workspace</div>
+          <div class="rail-label">${esc(t("workspace"))}</div>
           ${nav.map((item) => `
             <button class="rail-btn ${S.tab === item.id ? "active" : ""}" onclick="S.tab='${item.id}';render();">
               <span class="rail-btn-l">${item.icon}<span>${esc(item.label)}</span></span>
@@ -561,7 +585,7 @@ function renderShell() {
             <strong>${esc(u.full_name)}</strong>
             <span>${esc(u.credential_id || u.email)}</span>
           </div>
-          <button class="rail-btn" onclick="doLogout()"><span class="rail-btn-l">${ICONS.logout}<span>Sign Out</span></span></button>
+          <button class="rail-btn" onclick="doLogout()"><span class="rail-btn-l">${ICONS.logout}<span>${esc(t("sign_out"))}</span></span></button>
         </div>
       </aside>
 
@@ -569,19 +593,19 @@ function renderShell() {
         <header class="stage-header">
           <div>
             <h1>${esc(current.label)}</h1>
-            <p>${esc(roleName)} · <span class="live-indicator"><span class="live-dot"></span><span id="liveStatusLabel">${S.sseConnected ? "Live sync active" : "Connecting…"}</span></span></p>
+            <p>${esc(roleName)} · <span class="live-indicator"><span class="live-dot"></span><span id="liveStatusLabel">${S.sseConnected ? esc(t("live_sync")) : esc(t("reconnecting"))}</span></span></p>
           </div>
           <div class="stage-controls">
-            <button class="btn btn-outline btn-sm" onclick="enableBrowserAlerts()" title="Enable device notifications">${ICONS.bell} Alerts</button>
+            <button class="btn btn-outline btn-sm" onclick="enableBrowserAlerts()" title="Enable device notifications">${ICONS.bell} ${esc(t("alerts"))}</button>
             <button class="btn btn-outline btn-sm ${S.largeText ? "btn-soft" : ""}" onclick="toggleA11y()" aria-label="Toggle large text">A+</button>
             <div class="seg" role="group" aria-label="Language selector">
-              ${["en", "ta", "hi"].map((l) => `<button class="${S.lang === l ? "active" : ""}" onclick="S.lang='${l}';render();">${l === "en" ? "EN" : l === "ta" ? "தமிழ்" : "हिन्दी"}</button>`).join("")}
+              ${["en", "ta", "hi"].map((l) => `<button class="${S.lang === l ? "active" : ""}" onclick="setLanguage('${l}')">${l === "en" ? "EN" : l === "ta" ? "தமிழ்" : "हिन्दी"}</button>`).join("")}
             </div>
           </div>
         </header>
         <div class="safety-strip">
           <span>${esc(t("disclaimer"))}</span>
-          <span>Patient tap = self-reported · Never treated as ingestion proof</span>
+          <span>${esc(t("tap_note"))}</span>
         </div>
         <main class="stage-body">${renderActiveTab()}</main>
       </div>
@@ -599,6 +623,7 @@ function renderActiveTab() {
   const r = S.user.role;
   if (S.tab === "plan") return renderVisualMedicinePlan(S.data?.today_doses || []);
   if (S.tab === "scan") return renderPrescriptionScan();
+  if (S.tab === "translate") return renderLiveTranslator();
   if (S.tab === "notifs") return renderNotificationCentre();
   if (r === "patient") return renderPatientTab();
   if (r === "family") return renderFamilyTab();
@@ -919,13 +944,24 @@ function renderPrescriptionScan() {
           </div>
           <button class="btn btn-primary btn-block mt-2" onclick="parsePlainTextReport()">${ICONS.scan} Parse &amp; Preview Schedule</button>
         </div>
-        <div class="divider" style="margin:14px 0;text-align:center;color:var(--muted);font-size:0.82rem;">— OR upload a file —</div>
+        <div class="divider" style="margin:14px 0;text-align:center;color:var(--ink-muted);font-size:0.82rem;">— OR upload a photo / .txt file —</div>
+        <div class="ocr-lang-row">
+          <label class="label" style="margin:0;">OCR Photo Language:</label>
+          <select class="select" style="width:auto;min-width:170px;" onchange="S.ocrLang=this.value;">
+            <option value="eng" ${S.ocrLang === "eng" ? "selected" : ""}>English (eng)</option>
+            <option value="eng+tam" ${S.ocrLang === "eng+tam" ? "selected" : ""}>English + Tamil (eng+tam)</option>
+            <option value="eng+hin" ${S.ocrLang === "eng+hin" ? "selected" : ""}>English + Hindi (eng+hin)</option>
+            <option value="tam" ${S.ocrLang === "tam" ? "selected" : ""}>Tamil (tam)</option>
+            <option value="hin" ${S.ocrLang === "hin" ? "selected" : ""}>Hindi (hin)</option>
+          </select>
+        </div>
         <label class="drop-zone" for="rxFileInput">
           <div style="color:var(--forest);margin-bottom:8px;">${ICONS.scan}</div>
-          <strong>Select prescription photo or .txt report</strong>
-          <div class="muted mt-1">Images use Gemini OCR when GEMINI_API_KEY is set; .txt files parse offline instantly</div>
+          <strong>${esc(t("upload_btn"))}</strong>
+          <div class="muted mt-1">Real OCR runs directly in your browser (no API key needed) · Gemini OCR used if configured</div>
           <input id="rxFileInput" type="file" accept="image/*,.txt,text/plain" class="hidden" onchange="handleScanFile(this)"/>
         </label>
+        ${S.scanProgress ? `<div class="ocr-progress"><div class="ocr-progress-bar" style="width:${S.scanProgress.pct || 10}%;"></div><span>${esc(S.scanProgress.label)}</span></div>` : ""}
         ${S.scanPreviewUrl ? `<div class="mt-2"><img src="${S.scanPreviewUrl}" class="doc-img" alt="Uploaded prescription preview"/></div>` : ""}
       </section>
       <section class="panel">
@@ -972,6 +1008,75 @@ function renderPrescriptionScan() {
       </section>
     </div>
   `;
+}
+
+function renderLiveTranslator() {
+  const langs = [
+    { id: "en", label: "English" },
+    { id: "ta", label: "தமிழ் (Tamil)" },
+    { id: "hi", label: "हिन्दी (Hindi)" }
+  ];
+  return `
+    <div class="g-2">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>${esc(t("translate_title"))}</h2>
+            <p>${esc(t("translate_sub"))}</p>
+          </div>
+        </div>
+        <div class="g-2">
+          <div class="field">
+            <label class="label">From</label>
+            <select class="select" id="trFrom" onchange="S.trSource=this.value">
+              ${langs.map((l) => `<option value="${l.id}" ${S.trSource === l.id ? "selected" : ""}>${l.label}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label class="label">To</label>
+            <select class="select" id="trTo" onchange="S.trTarget=this.value">
+              ${langs.map((l) => `<option value="${l.id}" ${S.trTarget === l.id ? "selected" : ""}>${l.label}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">${esc(t("source_text"))}</label>
+          <textarea class="textarea" id="trInput" rows="5" placeholder="Paste doctor advice, prescription instructions, or symptoms…">${esc(S.trInput)}</textarea>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="runLiveTranslate()">${ICONS.scan} ${esc(t("translate_btn"))}</button>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>${esc(t("translated_output"))}</h2>
+            <p>${S.trEngine ? `Engine: ${esc(S.trEngine)}` : "Preserves medicine names, mg values & dosage patterns"}</p>
+          </div>
+          ${S.trOutput ? `<button class="btn btn-soft btn-sm" onclick="speakText(${JSON.stringify(S.trOutput)},'${S.trTarget}')">${ICONS.volume} ${esc(t("listen"))}</button>` : ""}
+        </div>
+        <div class="translate-box">
+          ${S.trOutput ? `<div style="font-size:1.1rem;line-height:1.65;">${esc(S.trOutput)}</div>` : `<div class="muted" style="padding:36px 0;text-align:center;">Translated text will appear here. Tap Listen to read it aloud.</div>`}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+async function runLiveTranslate() {
+  const txt = (document.getElementById("trInput")?.value || "").trim();
+  const src = document.getElementById("trFrom")?.value || "en";
+  const tgt = document.getElementById("trTo")?.value || "ta";
+  if (!txt) { showToast("Enter text to translate."); return; }
+  S.trInput = txt; S.trSource = src; S.trTarget = tgt;
+  showToast("Translating live…");
+  try {
+    const res = await API.post("/api/translate", { text: txt, source_lang: src, target_lang: tgt });
+    S.trOutput = res.translated;
+    S.trEngine = res.engine === "gemini_2.5_flash" ? "Gemini 2.5 Flash" : res.engine === "mymemory_free" ? "MyMemory Free Live API" : "Same language";
+    render();
+    showToast("Translation complete!");
+  } catch (e) {
+    showToast(e.message || "Translation failed.");
+  }
 }
 
 // ---------------- Shared Panels ----------------
@@ -1297,9 +1402,40 @@ async function handleScanFile(input) {
     return;
   }
   rd.onload = async () => {
-    S.scanPreviewUrl = String(rd.result);
-    const res = await API.post("/api/ai/scan", { base64: S.scanPreviewUrl.split(",")[1] || "", mime_type: f.type, language: S.lang, file_name: f.name });
-    S.pendingScan = { ...res, original_document_data: S.scanPreviewUrl, original_file_name: f.name };
+    const dataUrl = String(rd.result);
+    S.scanPreviewUrl = dataUrl;
+    S.scanProgress = { pct: 15, label: "Uploading & checking OCR…" };
+    render();
+    let res = await API.post("/api/ai/scan", { base64: dataUrl.split(",")[1] || "", mime_type: f.type, language: S.lang, file_name: f.name });
+
+    // If no backend Gemini key is configured, run REAL Tesseract.js OCR right in the browser!
+    if (res.mode === "needs_key_or_text" && window.Tesseract) {
+      try {
+        S.scanProgress = { pct: 25, label: `Loading ${S.ocrLang} OCR model…` };
+        render();
+        const ocr = await window.Tesseract.recognize(dataUrl, S.ocrLang || "eng", {
+          logger: (m) => {
+            if (m.status === "recognizing text") {
+              const pct = Math.max(25, Math.min(96, Math.round((m.progress || 0) * 100)));
+              S.scanProgress = { pct, label: `Reading image text (OCR)… ${pct}%` };
+              render();
+            }
+          }
+        });
+        const extractedText = String(ocr?.data?.text || "").trim();
+        S.scanTextInput = extractedText;
+        if (extractedText) {
+          res = await API.post("/api/ai/scan", { raw_text: extractedText, mime_type: "text/plain", language: S.lang, file_name: f.name });
+          res.mode = "browser_tesseract_ocr";
+          res.title = `OCR Scan: ${f.name}`;
+        }
+        showToast(extractedText ? "Real OCR complete! Review extracted tablets." : "No readable text detected — try typing it in the box.");
+      } catch (err) {
+        showToast(`Browser OCR error: ${err.message || err}`);
+      }
+    }
+    S.scanProgress = null;
+    S.pendingScan = { ...res, original_document_data: dataUrl, original_file_name: f.name };
     render();
   };
   rd.readAsDataURL(f);
