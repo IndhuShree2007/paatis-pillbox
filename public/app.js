@@ -903,36 +903,71 @@ function renderVisualMedicinePlan(doses) {
 // D. PRESCRIPTION SCANNING SCREEN (Human Verification Enforced)
 // =====================================================================
 function renderPrescriptionScan() {
+  const meds = (S.pendingScan && Array.isArray(S.pendingScan.medicines)) ? S.pendingScan.medicines : [];
+  const totalSlots = meds.reduce((acc, m) => acc + ((m.slots && m.slots.length) || 0), 0);
   return `
-    <div class="notice notice-amber">${ICONS.alert}<div><strong>Never invents missing details:</strong> OCR extracts text and flags unclear handwritten entries in ochre so a human verifies before saving. Original document copy is preserved securely.</div></div>
+    <div class="notice notice-amber">${ICONS.alert}<div><strong>Never invents missing details:</strong> Upload a <strong>.txt report</strong>, paste plain text (like <code>Paracetamol 500mg 1-0-1</code> or <code>Amoxicillin 250mg 1-1-1-1</code>), or upload a photo. Review and confirm before auto-scheduling.</div></div>
     <div class="g-2">
       <section class="panel">
-        <div class="panel-head"><div><h2>Upload or Photograph Prescription</h2><p>Supports JPG / PNG prescriptions &amp; lab panels</p></div></div>
+        <div class="panel-head"><div><h2>Upload or Type Prescription</h2><p>Supports plain-text (.txt), JPG / PNG photos &amp; 1-0-1 / 1-1-1-1 patterns</p></div></div>
+        <div class="field">
+          <label class="label">Paste / Type Plain-Text Report</label>
+          <textarea class="textarea" id="rxPlainText" rows="5" placeholder="Paracetamol 500mg 1-0-1&#10;Amoxicillin 250mg 1-1-1-1&#10;Metformin 500mg 0-1-0 after food">${esc(S.scanTextInput || "")}</textarea>
+          <div class="muted mt-1">
+            <strong>3-part</strong> (<code>1-0-1</code>): Morning 08:00 · Afternoon 13:30 · Night 21:00<br/>
+            <strong>4-part</strong> (<code>1-1-1-1</code>): Morning 08:00 · Afternoon 13:30 · Evening 18:00 · Night 21:00
+          </div>
+          <button class="btn btn-primary btn-block mt-2" onclick="parsePlainTextReport()">${ICONS.scan} Parse &amp; Preview Schedule</button>
+        </div>
+        <div class="divider" style="margin:14px 0;text-align:center;color:var(--muted);font-size:0.82rem;">— OR upload a file —</div>
         <label class="drop-zone" for="rxFileInput">
           <div style="color:var(--forest);margin-bottom:8px;">${ICONS.scan}</div>
-          <strong>Select prescription or lab photo</strong>
-          <div class="muted mt-1">Processed via secure backend Gemini proxy (no keys in browser)</div>
-          <input id="rxFileInput" type="file" accept="image/*" class="hidden" onchange="handleScanFile(this)"/>
+          <strong>Select prescription photo or .txt report</strong>
+          <div class="muted mt-1">Images use Gemini OCR when GEMINI_API_KEY is set; .txt files parse offline instantly</div>
+          <input id="rxFileInput" type="file" accept="image/*,.txt,text/plain" class="hidden" onchange="handleScanFile(this)"/>
         </label>
         ${S.scanPreviewUrl ? `<div class="mt-2"><img src="${S.scanPreviewUrl}" class="doc-img" alt="Uploaded prescription preview"/></div>` : ""}
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>OCR Extraction &amp; Human Review</h2><p>Edit any highlighted field before archiving</p></div></div>
+        <div class="panel-head"><div><h2>OCR Extraction &amp; Human Review</h2><p>Edit any highlighted field before archiving &amp; scheduling</p></div></div>
         <div id="ocrResultBox">
           ${S.pendingScan ? `
             <div class="g-2">
-              <div class="field"><label class="label">Category</label><select class="select" id="scCat"><option value="prescription">Prescription</option><option value="lab">Lab Report</option><option value="imaging">MRI / CT Imaging</option></select></div>
+              <div class="field"><label class="label">Category</label><select class="select" id="scCat"><option value="prescription" ${S.pendingScan.record_type === "prescription" ? "selected" : ""}>Prescription</option><option value="lab" ${S.pendingScan.record_type === "lab" ? "selected" : ""}>Lab Report</option><option value="imaging" ${S.pendingScan.record_type === "imaging" ? "selected" : ""}>MRI / CT Imaging</option></select></div>
               <div class="field"><label class="label">Facility</label><input class="input" id="scFac" value="${esc(S.pendingScan.facility)}"/></div>
             </div>
             <div class="field"><label class="label">Title</label><input class="input" id="scTitle" value="${esc(S.pendingScan.title)}"/></div>
-            ${S.pendingScan.extracted.map((f) => `
+            ${meds.length ? `
+              <div class="panel" style="padding:12px;margin:10px 0;background:var(--bg-soft, #f7f8f5);border:1px solid var(--border, #dce2da);">
+                <div style="font-weight:700;margin-bottom:8px;">Auto-Schedule Preview (${meds.length} medicine${meds.length > 1 ? "s" : ""} → ${totalSlots} daily dose slot${totalSlots > 1 ? "s" : ""})</div>
+                <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+                  <thead>
+                    <tr style="text-align:left;border-bottom:1px solid var(--border, #dce2da);">
+                      <th style="padding:6px 4px;">Tablet</th>
+                      <th style="padding:6px 4px;">Pattern</th>
+                      <th style="padding:6px 4px;">Scheduled Times</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${meds.map((m) => `
+                      <tr style="border-bottom:1px solid var(--border, #ebefe9);">
+                        <td style="padding:6px 4px;font-weight:600;">${esc(m.name)}</td>
+                        <td style="padding:6px 4px;"><code>${esc(m.pattern)}</code></td>
+                        <td style="padding:6px 4px;">${(m.slots || []).map((sl) => `<div><strong>${esc(sl.label)}</strong> · ${esc(sl.scheduled_time)} <span class="muted">(${esc(sl.food_timing)})</span></div>`).join("")}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : ""}
+            ${(S.pendingScan.extracted || []).map((f) => `
               <div class="field">
                 <label class="label">${esc(f.field)} <span class="vbadge ${f.confidence === "high" ? "v-self" : "v-unresponsive"}">${esc(f.confidence === "high" ? "Clear" : "Unclear — verify")}</span></label>
                 <input class="input ${f.confidence !== "high" ? "input-unclear" : ""}" value="${esc(f.value)}"/>
               </div>
             `).join("")}
-            <button class="btn btn-primary btn-block" onclick="saveScannedRecord()">${ICONS.shieldCheck} Confirm Verified Data &amp; Archive</button>
-          ` : `<div class="muted" style="padding:24px 0;text-align:center;">Upload an image on the left to begin OCR extraction.</div>`}
+            <button class="btn btn-primary btn-block" onclick="saveScannedRecord()">${ICONS.shieldCheck} ${meds.length ? `Confirm, Archive &amp; Auto-Schedule (${totalSlots} dose${totalSlots > 1 ? "s" : ""})` : "Confirm Verified Data &amp; Archive"}</button>
+          ` : `<div class="muted" style="padding:24px 0;text-align:center;">Type/paste report text or upload a .txt/image file on the left to begin.</div>`}
         </div>
       </section>
     </div>
@@ -1236,9 +1271,31 @@ async function saveProfile(ev) {
   await API.post("/api/patient/profile", { age: Number(document.getElementById("pfAge").value), blood_group: document.getElementById("pfBg").value, language: document.getElementById("pfLang").value, allergies: document.getElementById("pfAll").value, conditions: document.getElementById("pfCond").value, city: document.getElementById("pfCity").value });
   S.lang = document.getElementById("pfLang").value; await refreshPortal(); showToast("Health profile updated.");
 }
+async function parsePlainTextReport() {
+  const txt = (document.getElementById("rxPlainText")?.value || "").trim();
+  if (!txt) { showToast("Please type or paste a report line like: Paracetamol 500mg 1-0-1"); return; }
+  S.scanTextInput = txt;
+  S.scanPreviewUrl = null;
+  const res = await API.post("/api/ai/scan", { raw_text: txt, language: S.lang });
+  S.pendingScan = { ...res, original_document_data: null, original_file_name: "plain-text-report.txt" };
+  render();
+}
 async function handleScanFile(input) {
   const f = input.files?.[0]; if (!f) return;
+  const isText = (f.type && f.type.startsWith("text/")) || /\.txt$/i.test(f.name || "");
   const rd = new FileReader();
+  if (isText) {
+    rd.onload = async () => {
+      const txt = String(rd.result || "");
+      S.scanTextInput = txt;
+      S.scanPreviewUrl = null;
+      const res = await API.post("/api/ai/scan", { raw_text: txt, mime_type: "text/plain", language: S.lang, file_name: f.name });
+      S.pendingScan = { ...res, original_document_data: null, original_file_name: f.name };
+      render();
+    };
+    rd.readAsText(f);
+    return;
+  }
   rd.onload = async () => {
     S.scanPreviewUrl = String(rd.result);
     const res = await API.post("/api/ai/scan", { base64: S.scanPreviewUrl.split(",")[1] || "", mime_type: f.type, language: S.lang, file_name: f.name });
@@ -1249,8 +1306,23 @@ async function handleScanFile(input) {
 }
 async function saveScannedRecord() {
   const p = S.pendingScan; if (!p) return;
-  await API.post("/api/records", { title: document.getElementById("scTitle").value, facility: document.getElementById("scFac").value, record_type: document.getElementById("scCat").value, test_code: p.test_code, summary: p.summary, original_document_data: p.original_document_data, original_file_name: p.original_file_name });
-  S.pendingScan = null; S.scanPreviewUrl = null; await refreshPortal(); showToast("Verified record & original document archived.");
+  await API.post("/api/records", {
+    title: document.getElementById("scTitle").value,
+    facility: document.getElementById("scFac").value,
+    record_type: document.getElementById("scCat").value,
+    test_code: p.test_code,
+    summary: p.summary,
+    original_document_data: p.original_document_data,
+    original_file_name: p.original_file_name
+  });
+  let schedCount = 0;
+  if (Array.isArray(p.medicines) && p.medicines.length > 0) {
+    const bulkRes = await API.post("/api/medications/bulk-schedule", { medicines: p.medicines });
+    schedCount = bulkRes.created_count || 0;
+  }
+  S.pendingScan = null; S.scanPreviewUrl = null; S.scanTextInput = "";
+  await refreshPortal();
+  showToast(schedCount > 0 ? `Archived & auto-scheduled ${schedCount} dose slot(s) live!` : "Verified record & original document archived.");
 }
 async function viewDoc(id, code) {
   try { const r = await API.get(`/api/records/${id}/document${code ? `?code=${encodeURIComponent(code)}` : ""}`); openModal(`Original Paper — ${r.title}`, `<img src="${r.data_url}" class="doc-img" alt="Original medical report"/>`); } catch (e) { showToast(e.message); }

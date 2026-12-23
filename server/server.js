@@ -520,6 +520,77 @@ async function handle(req, res) {
       return sendJSON(res, 201, { id });
     }
 
+    // Bulk auto-schedule parsed prescription medicines (1-0-1 / 1-1-1-1 -> individual timed slots!)
+    if (p === "/api/medications/bulk-schedule" && m === "POST") {
+      const u = requireRole(req, res, ["patient", "family", "doctor", "asha"]);
+      if (!u) return;
+      const b = await readBody(req);
+      const list = Array.isArray(b.medicines) ? b.medicines : [];
+      if (!list.length) return sendJSON(res, 400, { error: "No parsed medicines provided." });
+      let pat = null;
+      if (u.role === "patient") {
+        pat = db.prepare("SELECT * FROM patients WHERE user_id = ?").get(u.id);
+      } else if (u.role === "family") {
+        pat = resolvePatientForUser(u);
+      }
+      if (!pat) pat = db.prepare("SELECT * FROM patients WHERE id = 'pat_paati'").get();
+      if (!pat) return sendJSON(res, 404, { error: "No linked patient found." });
+
+      const insertMed = db.prepare(`
+        INSERT INTO medications (id, patient_id, name, dosage, purpose, scheduled_time, slot, food_timing, pill_color, pill_shape, critical, tablets_remaining, daily_qty, instruction_en, instruction_ta, instruction_hi, active, created_by_user_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, 1, ?, ?)
+      `);
+
+      const slotColors = { morning: "#fef3c7", afternoon: "#dbeafe", evening: "#ffedd5", night: "#e0e7ff" };
+      const created = [];
+      let idx = 0;
+
+      for (const med of list) {
+        const name = String(med.name || "").trim();
+        const pattern = String(med.pattern || "").trim();
+        const days = Math.max(1, Math.min(180, Number(med.days || 5)));
+        const slots = Array.isArray(med.slots) ? med.slots : [];
+        if (!name || !slots.length) continue;
+
+        for (const sl of slots) {
+          idx += 1;
+          const time = /^\d{2}:\d{2}$/.test(String(sl.scheduled_time || "")) ? String(sl.scheduled_time) : "08:00";
+          const slot = ["morning", "afternoon", "evening", "night"].includes(sl.slot) ? sl.slot : "morning";
+          const qty = Math.max(1, Math.min(9, Number(sl.qty || 1)));
+          const dosage = String(sl.dosage || `${qty} tablet${qty > 1 ? "s" : ""}`).trim();
+          const food = String(sl.food_timing || med.food_timing || "After food").trim();
+          const id = `med_${Date.now()}_${idx}`;
+          const totalTabs = Math.max(days * qty, qty);
+          const displayName = `${name} (${sl.label || slot})`;
+
+          insertMed.run(
+            id, pat.id, displayName, dosage,
+            `Auto-scheduled (${pattern || slot}) · ${days} days`,
+            time, slot, food,
+            slotColors[slot] || "#99f6e4", "Round tablet",
+            totalTabs, qty,
+            `Take ${dosage} of ${name} at ${time} (${food}).`,
+            `${name} மாத்திரையை ${time} மணிக்கு (${food}) சாப்பிடுங்கள்.`,
+            `${name} गोली ${time} बजे (${food}) लें।`,
+            u.id, nowISO()
+          );
+          created.push({ id, name: displayName, pattern, slot, scheduled_time: time, dosage, food_timing: food });
+        }
+      }
+
+      if (!created.length) return sendJSON(res, 400, { error: "No valid time slots found to schedule." });
+      ensureTodayDoseLogs(pat.id);
+      logAudit({
+        patientId: pat.id,
+        actor: u,
+        action: "MEDICATIONS_AUTO_SCHEDULED",
+        outcome: "ALLOWED",
+        detail: `Auto-scheduled ${created.length} dose slot(s) from ${list.length} parsed medicine(s)`
+      });
+      broadcastEvent("state_update", { reason: "bulk_schedule", count: created.length });
+      return sendJSON(res, 201, { created_count: created.length, medications: created });
+    }
+
     if (p.match(/^\/api\/medications\/[^/]+$/) && m === "PUT") {
       const u = requireRole(req, res, ["family", "doctor"]);
       if (!u) return;
@@ -767,7 +838,13 @@ async function handle(req, res) {
       const u = requireRole(req, res, ["patient", "family", "asha"]);
       if (!u) return;
       const b = await readBody(req);
-      return sendJSON(res, 200, await analyzePrescriptionImage({ base64Data: b.base64 || "", mimeType: b.mime_type, language: b.language, fileName: b.file_name }));
+      return sendJSON(res, 200, await analyzePrescriptionImage({
+        base64Data: b.base64 || "",
+        mimeType: b.mime_type,
+        language: b.language,
+        fileName: b.file_name,
+        rawText: b.raw_text || ""
+      }));
     }
 
     if (p === "/api/records" && m === "POST") {
